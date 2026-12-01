@@ -1,0 +1,11 @@
+{
+    "geode": "v6.1.0",
+    "gd": {
+        "android": "2.2091"
+    },
+    "id": "axion.macro",
+    "name": "Axion",
+    "version": "1.0.0",
+    "developer": "Axion Team",
+    "description": "Macro recorder and player for Geometry Dash."
+}
