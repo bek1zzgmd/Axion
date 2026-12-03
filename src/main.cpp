@@ -1,5 +1,5 @@
 #include <Geode/Geode.hpp>
-#include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
 
 using namespace geode::prelude;
 
@@ -9,56 +9,59 @@ protected:
         if (!Popup::init(340.f, 250.f))
             return false;
 
-        this->setTitle("AXION  /  MACRO");
+        this->setTitle("AXION / MACRO");
 
+        auto size = m_mainLayer->getContentSize();
+
+        // Центрируем меню относительно окна
         auto menu = CCMenu::create();
-        menu->setPosition({0.f, 0.f});
+        menu->setPosition({
+            size.width / 2.f,
+            size.height / 2.f
+        });
         m_mainLayer->addChild(menu);
 
-        // Macro controls
         auto addButton = [&](char const* name, float x, float y) {
             auto sprite = ButtonSprite::create(name);
             auto button = CCMenuItemSpriteExtra::create(
-                sprite, this,
+                sprite,
+                this,
                 menu_selector(AxionPopup::onComingSoon)
             );
 
+            button->setScale(0.65f);
             button->setPosition({x, y});
             menu->addChild(button);
         };
 
-        addButton("Record", -85.f, 65.f);
-        addButton("Stop",   -85.f, 25.f);
-        addButton("Play",   -85.f, -15.f);
-
-        addButton("Save",   65.f, 65.f);
-        addButton("Load",   65.f, 25.f);
-        addButton("Edit",   65.f, -15.f);
-
+        // Заголовки колонок
         auto macroLabel = CCLabelBMFont::create(
             "MACRO CONTROLS", "bigFont.fnt"
         );
-        macroLabel->setScale(0.38f);
-        macroLabel->setPosition({-85.f, 100.f});
-        m_mainLayer->addChild(macroLabel);
+        macroLabel->setScale(0.32f);
+        macroLabel->setPosition({-80.f, 65.f});
+        menu->addChild(macroLabel);
 
         auto settingsLabel = CCLabelBMFont::create(
             "SETTINGS", "bigFont.fnt"
         );
-        settingsLabel->setScale(0.38f);
-        settingsLabel->setPosition({65.f, 100.f});
-        m_mainLayer->addChild(settingsLabel);
+        settingsLabel->setScale(0.32f);
+        settingsLabel->setPosition({80.f, 65.f});
+        menu->addChild(settingsLabel);
 
-        addButton("TPS Bypass", 65.f, -65.f);
-        addButton("Speedhack", 65.f, -100.f);
+        // Левая колонка
+        addButton("Record", -80.f, 25.f);
+        addButton("Stop",   -80.f, -20.f);
+        addButton("Play",   -80.f, -65.f);
 
-        auto info = CCLabelBMFont::create(
-            "More settings coming soon",
-            "chatFont.fnt"
-        );
-        info->setScale(0.55f);
-        info->setPosition({0.f, -145.f});
-        m_mainLayer->addChild(info);
+        // Правая колонка
+        addButton("Save", 80.f, 25.f);
+        addButton("Load", 80.f, -20.f);
+        addButton("Edit", 80.f, -65.f);
+
+        // Дополнительные настройки
+        addButton("TPS Bypass", 80.f, -105.f);
+        addButton("Speedhack", 80.f, -140.f);
 
         return true;
     }
@@ -85,13 +88,9 @@ public:
     }
 };
 
-class $modify(AxionPlayLayer, PlayLayer) {
-    bool init(
-        GJGameLevel* level,
-        bool dontCreateObjects
-    ) {
-        if (!PlayLayer::init(level, dontCreateObjects))
-            return false;
+class $modify(AxionPauseLayer, PauseLayer) {
+    void customSetup() {
+        PauseLayer::customSetup();
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
 
@@ -99,10 +98,11 @@ class $modify(AxionPlayLayer, PlayLayer) {
         menu->setPosition({0.f, 0.f});
 
         auto sprite = ButtonSprite::create("AXION");
+
         auto button = CCMenuItemSpriteExtra::create(
             sprite,
             this,
-            menu_selector(AxionPlayLayer::onAxion)
+            menu_selector(AxionPauseLayer::onAxion)
         );
 
         button->setPosition({
@@ -112,12 +112,11 @@ class $modify(AxionPlayLayer, PlayLayer) {
 
         menu->addChild(button);
         this->addChild(menu, 1000);
-
-        return true;
     }
 
     void onAxion(CCObject*) {
         auto popup = AxionPopup::create();
+
         if (popup)
             popup->show();
     }
