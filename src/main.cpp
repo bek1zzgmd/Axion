@@ -1,4 +1,3 @@
-
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
@@ -29,14 +28,13 @@ protected:
         };
 
         addButton("Record", -85.f, 65.f);
-        addButton("Stop",  -85.f, 25.f);
-        addButton("Play",  -85.f, -15.f);
+        addButton("Stop",   -85.f, 25.f);
+        addButton("Play",   -85.f, -15.f);
 
         addButton("Save",   65.f, 65.f);
         addButton("Load",   65.f, 25.f);
         addButton("Edit",   65.f, -15.f);
 
-        // Section labels
         auto macroLabel = CCLabelBMFont::create(
             "MACRO CONTROLS", "bigFont.fnt"
         );
@@ -51,7 +49,6 @@ protected:
         settingsLabel->setPosition({65.f, 100.f});
         m_mainLayer->addChild(settingsLabel);
 
-        // Settings buttons
         addButton("TPS Bypass", 65.f, -65.f);
         addButton("Speedhack", 65.f, -100.f);
 
@@ -91,15 +88,13 @@ public:
 class $modify(AxionPlayLayer, PlayLayer) {
     bool init(
         GJGameLevel* level,
-        bool useReplay,
         bool dontCreateObjects
     ) {
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects))
+        if (!PlayLayer::init(level, dontCreateObjects))
             return false;
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
 
-        // Bottom-center Axion button
         auto menu = CCMenu::create();
         menu->setPosition({0.f, 0.f});
 
