@@ -3,7 +3,6 @@
 
 using namespace geode::prelude;
 
-// Главное окно Axion
 class AxionPopup : public Popup {
 protected:
     bool init() {
@@ -12,28 +11,43 @@ protected:
 
         this->setTitle("AXION CONTROL");
 
+        // Фоновая панель MACRO
+        auto macroPanel = CCLayerColor::create(
+            {55, 45, 105, 220}, 165.f, 180.f
+        );
+        macroPanel->setPosition({15.f, 35.f});
+        m_mainLayer->addChild(macroPanel, -1);
+
+        // Фоновая панель TOOLS
+        auto toolsPanel = CCLayerColor::create(
+            {35, 65, 115, 220}, 165.f, 180.f
+        );
+        toolsPanel->setPosition({190.f, 35.f});
+        m_mainLayer->addChild(toolsPanel, -1);
+
+        // Меню кнопок
         auto menu = CCMenu::create();
         menu->setPosition({0.f, 0.f});
-        m_mainLayer->addChild(menu);
+        m_mainLayer->addChild(menu, 2);
 
-        // Заголовки секций
-        auto macroTitle = CCLabelBMFont::create(
-            "MACRO DECK", "bigFont.fnt"
-        );
-        macroTitle->setScale(0.42f);
-        macroTitle->setPosition({-92.f, 91.f});
-        m_mainLayer->addChild(macroTitle);
+        // Заголовки панелей
+        auto addLabel = [&](char const* text, float x, float y, float scale) {
+            auto label = CCLabelBMFont::create(
+                text, "bigFont.fnt"
+            );
 
-        auto toolsTitle = CCLabelBMFont::create(
-            "AXION TOOLS", "bigFont.fnt"
-        );
-        toolsTitle->setScale(0.42f);
-        toolsTitle->setPosition({95.f, 91.f});
-        m_mainLayer->addChild(toolsTitle);
+            label->setScale(scale);
+            label->setPosition({x, y});
+            m_mainLayer->addChild(label, 1);
+        };
+
+        addLabel("MACRO", 97.f, 190.f, 0.48f);
+        addLabel("TOOLS", 272.f, 190.f, 0.48f);
 
         // Создание кнопок
         auto addButton = [&](char const* text, float x, float y) {
             auto sprite = ButtonSprite::create(text);
+            sprite->setScale(0.65f);
 
             auto button = CCMenuItemSpriteExtra::create(
                 sprite,
@@ -45,28 +59,32 @@ protected:
             menu->addChild(button);
         };
 
-        // Макросы — расположение изменено
-        addButton("RECORD", -105.f, 48.f);
-        addButton("PLAY",     0.f, 48.f);
-        addButton("STOP",   105.f, 48.f);
+        // MACRO: две колонки
+        addButton("Record", 60.f, 145.f);
+        addButton("Play", 140.f, 145.f);
 
-        addButton("SAVE",   -65.f, -5.f);
-        addButton("LOAD",    65.f, -5.f);
+        addButton("Stop", 60.f, 100.f);
+        addButton("Edit", 140.f, 100.f);
 
-        addButton("EDIT",     0.f, -55.f);
+        addButton("Save", 60.f, 55.f);
+        addButton("Load", 140.f, 55.f);
 
-        // Инструменты
-        addButton("SETTINGS", 105.f, -62.f);
-        addButton("LIBRARY", -105.f, -62.f);
+        // TOOLS
+        addButton("Settings", 232.f, 145.f);
+        addButton("Library", 312.f, 145.f);
 
-        // Нижняя информация
+        addButton("Render", 272.f, 100.f);
+        addButton("More", 272.f, 55.f);
+
+        // Нижняя строка
         auto status = CCLabelBMFont::create(
-            "AXION  |  MACRO SYSTEM",
+            "AXION  /  MACRO SYSTEM",
             "chatFont.fnt"
         );
-        status->setScale(0.55f);
-        status->setPosition({0.f, -98.f});
-        m_mainLayer->addChild(status);
+
+        status->setScale(0.5f);
+        status->setPosition({185.f, 17.f});
+        m_mainLayer->addChild(status, 1);
 
         return true;
     }
@@ -93,7 +111,6 @@ public:
     }
 };
 
-// Кнопка Axion в игровом уровне
 class $modify(AxionPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects))
@@ -106,6 +123,7 @@ class $modify(AxionPlayLayer, PlayLayer) {
         menu->setPosition({0.f, 0.f});
 
         auto sprite = ButtonSprite::create("AXION");
+        sprite->setScale(0.75f);
 
         auto button = CCMenuItemSpriteExtra::create(
             sprite,
@@ -113,10 +131,9 @@ class $modify(AxionPlayLayer, PlayLayer) {
             menu_selector(AxionPlayLayer::onAxion)
         );
 
-        // Кнопка снизу по центру
         button->setPosition({
             winSize.width / 2.f,
-            42.f
+            28.f
         });
 
         menu->addChild(button);
